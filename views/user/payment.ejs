@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Complete Payment</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.7.0/remixicon.min.css">
+    <link rel="stylesheet" href="/assetss/index.css">
+    <link rel="stylesheet" href="/assets0/notify.css">
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body { background-color: #000; }
+        .main-content { 
+            width: 100%; 
+            height: 100vh; 
+            margin-top: 7%; 
+        }
+        .iq-card { 
+            background-color: #171717; 
+            color: #B3B3B3; 
+        }
+        .form-control { 
+            background-color: #2a2a2a; 
+            color: #fff; 
+            border: 1px solid #444; 
+        }
+        .form-control:focus { 
+            background-color: #2a2a2a; 
+            color: #fff; 
+            border-color: #1b55e2; 
+        }
+        .wallet-address { 
+            cursor: pointer; 
+            font-family: monospace;
+        }
+        .wallet-address:hover { 
+            text-decoration: underline; 
+        }
+        .btn-primary { 
+            background-color: #1b55e2; 
+            border-color: #1b55e2; 
+        }
+        .btn-primary:hover { 
+            background-color: #143cb2; 
+            border-color: #143cb2; 
+        }
+
+        @media (max-width: 576px) {
+            .main-content { margin-top: 30%; }
+        }
+    </style>
+</head>
+<body>
+
+<section class="content">
+    
+    <!-- Top Navigation Bar -->
+    <div class="d-flex justify-content-between from-top">
+        <div>
+            <a href="/user/navbarPage"><img src="/assetss/img/ham.svg" /></a>
+        </div>
+        <div class="d-flex flex-column">
+            <div id="google_translate_element"></div>
+            <script type="text/javascript">
+            function googleTranslateElementInit() {
+              new google.translate.TranslateElement({pageLanguage: 'en'}, 'google_translate_element');
+            }
+            </script>
+            <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+        </div>
+        <div>
+            <a href="/user/account"><div class="ph"><img src="/assetss/img/pers.svg" /> </div></a>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+    <div class="main-content" id="main-content">
+        
+        <div class="iq-card">
+            <div class="iq-card-header d-flex justify-content-between pt-30">
+                <div class="iq-header-title">
+                    <h4 class="card-title" style="color:#B3B3B3; font-family: 'Roboto'!important;">Complete Payment</h4>
+                </div>
+            </div>
+            <div class="iq-card-body">
+                <div class="mb-3">
+                    <h5 style="color:#B3B3B3;">Deposit Details</h5>
+                    <p>Amount: <%= user.currency || '$' %><span id="depositAmount"><%= depositAmount || '' %></span></p>
+                    <p>Method: <span id="depositMethod"><%= depositType || '' %></span></p>
+                </div>
+
+                <div class="mb-3">
+                    <label style="color:#B3B3B3;"><%= depositType || 'Wallet' %> Barcode / QR Code</label><br>
+                    <% if (wallet) { %>
+                        <% if (depositType === 'Bitcoin' && wallet.btc_image) { %>
+                            <img src="<%= wallet.btc_image %>" alt="Bitcoin QR" style="max-width:40%;">
+                        <% } else if (depositType === 'Ethereum' && wallet.eth_image) { %>
+                            <img src="<%= wallet.eth_image %>" alt="Ethereum QR" style="max-width:40%;">
+                        <% } else if (depositType === 'USDT' && wallet.usdt_image) { %>
+                            <img src="<%= wallet.usdt_image %>" alt="USDT QR" style="max-width:40%;">
+                        <% } else if (depositType === 'USDC' && wallet.usdc_image) { %>
+                            <img src="<%= wallet.usdc_image %>" alt="USDC QR" style="max-width:40%;">
+                        <% } else if (depositType === 'CashApp' && wallet.cashapp_image) { %>
+                            <img src="<%= wallet.cashapp_image %>" alt="CashApp QR" style="max-width:40%;">
+                        <% } else if (depositType === 'PayPal' && wallet.paypal_image) { %>
+                            <img src="<%= wallet.paypal_image %>" alt="PayPal QR" style="max-width:40%;">
+                        <% } %>
+                    <% } %>
+                </div>
+
+                <div class="mb-3">
+                    <label style="color:#B3B3B3;"><%= depositType || 'Wallet' %> Address</label>
+                    <input type="text" class="form-control wallet-address" id="walletAddress" 
+                           value="<%= 
+                               depositType === 'Bitcoin' ? (wallet ? wallet.btc_address : '') :
+                               depositType === 'Ethereum' ? (wallet ? wallet.eth_address : '') :
+                               depositType === 'USDT' ? (wallet ? wallet.usdt_address : '') :
+                               depositType === 'USDC' ? (wallet ? wallet.usdc_address : '') :
+                               depositType === 'CashApp' ? (wallet ? wallet.cashapp : '') :
+                               depositType === 'PayPal' ? (wallet ? wallet.paypal : '') : ''
+                           %>" readonly>
+                    <button class="btn btn-primary mt-2" onclick="copyAddress()">Copy Address</button>
+                </div>
+
+                <form id="payment-form" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label style="color:#B3B3B3;">Upload Proof of Payment</label>
+                        <input type="file" class="form-control" name="depositProof" accept="image/*" required>
+                    </div>
+                    <div class="form-group">
+                        <label style="color:#B3B3B3;">Description (max 20 characters)</label>
+                        <textarea class="form-control" name="narration" maxlength="20" placeholder="Narration"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Submit Payment</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+    <!-- ================================================================ -->
+
+</section>
+
+<footer class="main-footer text-center">
+    <strong style="color: white;"> Copyrights 2024 @ <a href="#">pocketoptions</a>. All Rights Reserved</strong>
+</footer>
+
+   <!-- Smartsupp Live Chat script -->
+<script type="text/javascript">
+var _smartsupp = _smartsupp || {};
+_smartsupp.key = '1770e8d133765ec88e3814a930d240c0b3c1feb1';
+window.smartsupp||(function(d) {
+  var s,c,o=smartsupp=function(){ o._.push(arguments)};o._=[];
+  s=d.getElementsByTagName('script')[0];c=d.createElement('script');
+  c.type='text/javascript';c.charset='utf-8';c.async=true;
+  c.src='https://www.smartsuppchat.com/loader.js?';s.parentNode.insertBefore(c,s);
+})(document);
+</script>
+<noscript>Powered by <a href="https://www.smartsupp.com" target="_blank">Smartsupp</a></noscript>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js" integrity="sha256-2Pmvv0kuTBOenSvLm6bvfBSSHrUJ+3A7x6P5Ebd07/g=" crossorigin="anonymous"></script>
+<script src="assets0/notify.js"></script>
+<script src="assets/js/jquery.min.js"></script>
+<script src="assets/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/theme.min.js"></script>
+<script src="plugins/js/datatables.min.js"></script>
+<script src="plugins/js/summernote-bs4.min.js"></script>
+<script src="plugins/js/croppie.min.js"></script>
+<script src="plugins/js/loadingoverlay.min.js"></script>
+<script src="plugins/js/bootstrap4-toggle.min.js"></script>
+<script src="plugins/js/bootstrap-datepicker.min.js"></script>
+
+<script>
+    function copyAddress() {
+        const address = document.getElementById('walletAddress');
+        address.select();
+        document.execCommand('copy');
+        Swal.fire({
+            icon: 'success',
+            title: 'Copied',
+            text: 'Wallet address copied to clipboard!',
+            confirmButtonColor: '#1b55e2',
+            timer: 2000
+        });
+    }
+
+    $(document).ready(function() {
+        $('#payment-form').submit(function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+
+            $.ajax({
+                url: '/user/payment/<%= user._id %>',
+                method: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+success: function(response) {
+    if (response.success) {
+       Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: response.message || 'Payment submitted successfully!',
+            confirmButtonColor: '#1b55e2'
+        }).then(() => {
+            window.location.href = '/user/depositHistory/<%= user._id %>';
+        });
+    }
+},
+                error: function(xhr) {
+                   console.log("Payment Error Response:", xhr.responseJSON); // ← Very useful
+    Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: xhr.responseJSON?.error || 'Server error. Please try again.',
+        confirmButtonColor: '#1b55e2'
+    });
+                }
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

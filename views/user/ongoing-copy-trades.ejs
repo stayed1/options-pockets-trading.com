@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.7.0/remixicon.min.css">
+    <link rel="stylesheet" href="/assetss/index.css">
+    <link rel="stylesheet" href="/assets0/notify.css">
+
+    <style>
+        .main-content{
+            width:100%;
+            min-height:100vh;
+            margin-top:7%;
+            padding:20px;
+        }
+
+        .ongoing-card{
+            background:#1f1f1f;
+            border:1px solid #333;
+            border-radius:15px;
+            padding:20px;
+            color:#fff;
+        }
+
+        .ongoing-title{
+            font-size:28px;
+            font-weight:700;
+            margin-bottom:20px;
+        }
+
+        .table-responsive{
+    border-radius:10px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;
+    width:100%;
+}
+
+.table-responsive::-webkit-scrollbar{
+    height:6px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb{
+    background:#555;
+    border-radius:20px;
+}
+
+.table-responsive::-webkit-scrollbar-track{
+    background:#222;
+}
+
+        .table-dark{
+            margin-bottom:0;
+        }
+
+        .table-dark{
+    margin-bottom:0;
+    min-width:900px;
+}
+
+.table-dark th,
+.table-dark td{
+    white-space:nowrap;
+    vertical-align:middle;
+}
+
+        .profit-display{
+            color:#28a745;
+            font-weight:600;
+        }
+
+        .status-ongoing{
+            color:#ffc107;
+            font-weight:600;
+            text-transform:capitalize;
+        }
+
+        .status-completed{
+            color:#28a745;
+            font-weight:600;
+            text-transform:capitalize;
+        }
+
+        @media (max-width:576px){
+            .main-content{
+                margin-top:30%;
+            }
+
+            .ongoing-title{
+                font-size:22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<section class="content">
+    
+    <!-- Top Navigation Bar -->
+    <div class="d-flex justify-content-between from-top">
+        <div>
+            <a href="/user/navbarPage"><img src="/assetss/img/ham.svg" /></a>
+        </div>
+
+        <div class="d-flex flex-column">
+            <div id="google_translate_element"></div>
+
+            <script type="text/javascript">
+            function googleTranslateElementInit() {
+              new google.translate.TranslateElement(
+                {
+                  pageLanguage: 'en'
+                },
+                'google_translate_element'
+              );
+            }
+            </script>
+
+            <script
+                type="text/javascript"
+                src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit">
+            </script>
+        </div>
+
+        <div>
+            <a href="/user/account">
+                <div class="ph">
+                    <img src="/assetss/img/pers.svg" />
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+    <div class="main-content" id="main-content">
+
+        <div class="container-fluid">
+
+            <div class="ongoing-card">
+
+                <div class="ongoing-title">
+                    Ongoing Copy Trades
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table table-dark table-striped table-hover">
+
+                        <thead>
+
+                            <tr>
+                                <th>Trader</th>
+                                <th>Amount</th>
+                                <th>Duration</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Current Profit</th>
+                                <th>Status</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="ongoingTradesBody">
+
+                            <% if (copyTrades && copyTrades.length > 0) { %>
+
+                                <% copyTrades.forEach(trade => { %>
+
+                                    <tr data-trade-id="<%= trade._id %>">
+
+                                        <td>
+                                            <%= trade.traderName || 'N/A' %>
+                                        </td>
+
+                                        <td>
+                                            $<%= trade.amount ? Number(trade.amount).toFixed(2) : '0.00' %>
+                                        </td>
+
+                                        <td>
+                                            <%= trade.duration || 'N/A' %> days
+                                        </td>
+
+                                        <td>
+                                            <%= trade.startDate ? new Date(trade.startDate).toLocaleDateString() : 'N/A' %>
+                                        </td>
+
+                                        <td>
+                                            <%= trade.endDate ? new Date(trade.endDate).toLocaleDateString() : 'N/A' %>
+                                        </td>
+
+                                        <td class="profit-display">
+                                            $<%= trade.currentProfit ? Number(trade.currentProfit).toFixed(2) : '0.00' %>
+                                        </td>
+
+                                        <td>
+
+                                            <% if (trade.status === 'completed') { %>
+
+                                                <span class="status-completed">
+                                                    <%= trade.status %>
+                                                </span>
+
+                                            <% } else { %>
+
+                                                <span class="status-ongoing">
+                                                    <%= trade.status || 'ongoing' %>
+                                                </span>
+
+                                            <% } %>
+
+                                        </td>
+
+                                    </tr>
+
+                                <% }) %>
+
+                            <% } else { %>
+
+                                <tr>
+
+                                    <td colspan="7" class="text-center py-4">
+                                        No ongoing copy trades found.
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+    <!-- ================================================================ -->
+
+</section>
+
+<footer class="main-footer text-center">
+    <strong style="color: white;">
+        Copyrights 2024 @ <a href="#">pocketoptions</a>. All Rights Reserved
+    </strong>
+</footer>
+
+   <!-- Smartsupp Live Chat script -->
+<script type="text/javascript">
+var _smartsupp = _smartsupp || {};
+_smartsupp.key = '1770e8d133765ec88e3814a930d240c0b3c1feb1';
+window.smartsupp||(function(d) {
+  var s,c,o=smartsupp=function(){ o._.push(arguments)};o._=[];
+  s=d.getElementsByTagName('script')[0];c=d.createElement('script');
+  c.type='text/javascript';c.charset='utf-8';c.async=true;
+  c.src='https://www.smartsuppchat.com/loader.js?';s.parentNode.insertBefore(c,s);
+})(document);
+</script>
+<noscript>Powered by <a href="https://www.smartsupp.com" target="_blank">Smartsupp</a></noscript>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js" integrity="sha256-2Pmvv0kuTBOenSvLm6bvfBSSHrUJ+3A7x6P5Ebd07/g=" crossorigin="anonymous"></script>
+<script src="assets0/notify.js"></script>
+<script src="assets/js/jquery.min.js"></script>
+<script src="assets/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/theme.min.js"></script>
+<script src="plugins/js/datatables.min.js"></script>
+<script src="plugins/js/summernote-bs4.min.js"></script>
+<script src="plugins/js/croppie.min.js"></script>
+<script src="plugins/js/loadingoverlay.min.js"></script>
+<script src="plugins/js/bootstrap4-toggle.min.js"></script>
+<script src="plugins/js/bootstrap-datepicker.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const rows = document.querySelectorAll('#ongoingTradesBody tr');
+
+    rows.forEach(function(row){
+
+        const statusElement = row.querySelector('.status-ongoing, .status-completed');
+
+        if(!statusElement) return;
+
+        const status = statusElement.textContent.trim().toLowerCase();
+
+        if(status === 'completed'){
+            statusElement.classList.remove('status-ongoing');
+            statusElement.classList.add('status-completed');
+        }
+    });
+
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.7.0/remixicon.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="/assetss/index.css">
+    <link rel="stylesheet" href="/assets0/notify.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        .main-content { 
+            width: 100%; 
+            height: 100vh; 
+            margin-top: 7%; 
+        }
+
+         @media (max-width: 576px) {
+            .main-content { margin-top: 30%; }
+        }
+    </style>
+</head>
+<body>
+
+<section class="content">
+    
+    <!-- Top Navigation Bar -->
+    <div class="d-flex justify-content-between from-top">
+        <div>
+            <a href="/user/navbarPage"><img src="/assetss/img/ham.svg" /></a>
+        </div>
+        <div class="d-flex flex-column">
+            <div id="google_translate_element"></div>
+            <script type="text/javascript">
+            function googleTranslateElementInit() {
+              new google.translate.TranslateElement({pageLanguage: 'en'}, 'google_translate_element');
+            }
+            </script>
+            <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+        </div>
+        <div>
+            <a href="/user/account"><div class="ph"><img src="/assetss/img/pers.svg" /> </div></a>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+      <div class="main-content" id="main-content">
+
+    <div class="container-fluid mt-4">
+        <div class="card bg-dark text-white border-secondary">
+            <div class="card-body">
+
+                <h3 class="mb-2">Copy Experts</h3>
+
+                <p class="text-muted">
+                    In Copytrade, you invest in other users, copy their orders, and gain profit.
+                </p>
+
+                <div class="form-group mb-4">
+                    <input
+                        type="search"
+                        id="filterInput"
+                        class="form-control"
+                        placeholder="Search Traders">
+                </div>
+
+                <% if (copyTrades && copyTrades.length > 0) { %>
+
+                    <div class="row">
+
+                        <% copyTrades.forEach(trade => { %>
+
+                            <div class="col-lg-4 col-md-6 mb-4">
+
+                                <div class="card h-100 text-dark">
+
+                                    <div class="card-body">
+
+                                        <div class="d-flex align-items-center mb-3">
+
+                                            <img
+                                                src="<%= trade.traderImage || '/images/default-trader.png' %>"
+                                                alt="<%= trade.traderName %>"
+                                                style="width:60px;height:60px;border-radius:50%;object-fit:cover;">
+
+                                            <div class="ml-3">
+                                                <h5 class="mb-0">
+                                                    <%= trade.traderName %>
+                                                </h5>
+
+                                                <small class="text-success">
+                                                    Licensed Trader
+                                                </small>
+                                            </div>
+
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <strong>Risk:</strong>
+                                            Low Risk
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <strong>Win Rate:</strong>
+                                            <%= trade.winRate %>%
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <strong>Profit Share:</strong>
+                                            <%= trade.profitShare %>%
+                                        </div>
+
+                                        <div class="progress mb-3">
+                                            <div
+                                                class="progress-bar bg-success"
+                                                style="width:<%= trade.winRate %>%">
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            class="btn btn-primary btn-block start-copy-btn"
+                                            data-trader-name="<%= trade.traderName %>"
+                                            data-win-rate="<%= trade.winRate %>"
+                                            data-profit-share="<%= trade.profitShare %>">
+
+                                            Start Copying
+
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        <% }) %>
+
+                    </div>
+
+                <% } else { %>
+
+                    <div class="alert alert-info">
+                        No copy traders available.
+                    </div>
+
+                <% } %>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+    <!-- ================================================================ -->
+
+    <div class="modal fade" id="copyTradeModal" tabindex="-1">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <div class="modal-header text-dark">
+
+                <h5 class="modal-title">
+                    Start Copy Trading
+                </h5>
+
+                <button
+                    type="button"
+                    class="close"
+                    data-dismiss="modal">
+
+                    <span>&times;</span>
+
+                </button>
+
+            </div>
+
+            <div class="modal-body text-dark">
+
+                <form id="copyTradeForm">
+
+                    <div class="form-group">
+                        <label>Trader Name</label>
+
+                        <input
+                            type="text"
+                            id="traderName"
+                            class="form-control"
+                            readonly>
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Amount ($)</label>
+
+                        <input
+                            type="number"
+                            id="amount"
+                            class="form-control"
+                            min="1"
+                            required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Duration</label>
+
+                        <select
+                            id="duration"
+                            class="form-control"
+                            required>
+
+                            <option value="3">3 Days</option>
+                            <option value="7">7 Days</option>
+                            <option value="14">14 Days</option>
+                            <option value="30">1 Month</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label>Estimated Profit</label>
+
+                        <div
+                            id="estimatedProfit"
+                            class="font-weight-bold text-success">
+
+                            $0.00
+
+                        </div>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary btn-block">
+
+                        Confirm Copy Trade
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</section>
+
+<footer class="main-footer text-center">
+    <strong style="color: white;"> Copyrights 2024 @ <a href="#">pocketoptions</a>. All Rights Reserved</strong>
+</footer>
+
+   <!-- Smartsupp Live Chat script -->
+<script type="text/javascript">
+var _smartsupp = _smartsupp || {};
+_smartsupp.key = '1770e8d133765ec88e3814a930d240c0b3c1feb1';
+window.smartsupp||(function(d) {
+  var s,c,o=smartsupp=function(){ o._.push(arguments)};o._=[];
+  s=d.getElementsByTagName('script')[0];c=d.createElement('script');
+  c.type='text/javascript';c.charset='utf-8';c.async=true;
+  c.src='https://www.smartsuppchat.com/loader.js?';s.parentNode.insertBefore(c,s);
+})(document);
+</script>
+<noscript>Powered by <a href="https://www.smartsupp.com" target="_blank">Smartsupp</a></noscript>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js" integrity="sha256-2Pmvv0kuTBOenSvLm6bvfBSSHrUJ+3A7x6P5Ebd07/g=" crossorigin="anonymous"></script>
+<script src="assets0/notify.js"></script>
+<script src="assets/js/jquery.min.js"></script>
+<script src="assets/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/theme.min.js"></script>
+<script src="plugins/js/datatables.min.js"></script>
+<script src="plugins/js/summernote-bs4.min.js"></script>
+<script src="plugins/js/croppie.min.js"></script>
+<script src="plugins/js/loadingoverlay.min.js"></script>
+<script src="plugins/js/bootstrap4-toggle.min.js"></script>
+<script src="plugins/js/bootstrap-datepicker.min.js"></script>
+
+ <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const copyTradeModal = document.getElementById('copyTradeModal');
+      const closeModalBtn = copyTradeModal.querySelector('.close');
+      const traderNameInput = document.getElementById('traderName');
+      let amountInput = document.getElementById('amount');
+      let durationSelect = document.getElementById('duration');
+      const estimatedProfitDisplay = document.getElementById('estimatedProfit');
+      const copyTradeForm = document.getElementById('copyTradeForm');
+      const filterInput = document.getElementById('filterInput');
+
+      function showModal() {
+        copyTradeModal.classList.add('show');
+        copyTradeModal.style.display = 'block';
+        document.body.classList.add('modal-open');
+        const backdrop = document.createElement('div');
+        backdrop.className = 'modal-backdrop fade show';
+        document.body.appendChild(backdrop);
+      }
+
+      function hideModal() {
+        copyTradeModal.classList.remove('show');
+        copyTradeModal.style.display = 'none';
+        document.body.classList.remove('modal-open');
+        const backdrop = document.querySelector('.modal-backdrop');
+        if (backdrop) backdrop.remove();
+      }
+
+      closeModalBtn.addEventListener('click', hideModal);
+      copyTradeModal.addEventListener('click', function (event) {
+        if (event.target === copyTradeModal) hideModal();
+      });
+
+      filterInput.addEventListener('input', function () {
+        const filter = this.value.toLowerCase();
+        document.querySelectorAll('.form1').forEach(function (form) {
+          const text = form.textContent.toLowerCase();
+          form.style.display = text.includes(filter) ? '' : 'none';
+        });
+      });
+
+      function calculateProfit(amount, duration, winRate) {
+        const dailyProfitRate = 1.2;
+        const days = parseInt(duration);
+        return (amount * Math.pow(dailyProfitRate, days) * (winRate / 100)).toFixed(2);
+      }
+
+      document.querySelectorAll('.start-copy-btn').forEach(function (button) {
+        button.addEventListener('click', function () {
+          const traderName = this.getAttribute('data-trader-name');
+          const winRate = parseFloat(this.getAttribute('data-win-rate'));
+          const profitShare = parseFloat(this.getAttribute('data-profit-share'));
+
+          traderNameInput.value = traderName;
+          estimatedProfitDisplay.textContent = '$0.00';
+          showModal();
+
+          function updateProfit() {
+            const amount = parseFloat(amountInput.value) || 0;
+            const duration = durationSelect.value;
+            if (amount > 0 && duration && !isNaN(winRate)) {
+              const profit = calculateProfit(amount, duration, winRate);
+              estimatedProfitDisplay.textContent = `$${profit}`;
+            } else {
+              estimatedProfitDisplay.textContent = '$0.00';
+            }
+          }
+
+          const newAmountInput = amountInput.cloneNode(true);
+          const newDurationSelect = durationSelect.cloneNode(true);
+          amountInput.parentNode.replaceChild(newAmountInput, amountInput);
+          durationSelect.parentNode.replaceChild(newDurationSelect, durationSelect);
+          amountInput = newAmountInput;
+          durationSelect = newDurationSelect;
+
+          amountInput.addEventListener('input', updateProfit);
+          durationSelect.addEventListener('change', updateProfit);
+          updateProfit();
+        });
+      });
+
+      copyTradeForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const traderName = traderNameInput.value.trim();
+        const amount = parseFloat(amountInput.value);
+        const duration = durationSelect.value;
+        const userId = '<%= user ? user._id : '' %>';
+
+        if (!traderName) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Trader name is required.',
+            timer: 2000
+          });
+          return;
+        }
+        if (!amount || amount <= 0) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Please enter a valid amount greater than 0.',
+            timer: 2000
+          });
+          return;
+        }
+        if (!duration) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Please select a duration.',
+            timer: 2000
+          });
+          return;
+        }
+
+        const submitBtn = copyTradeForm.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Processing...';
+
+        fetch('/user/copy-expert', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ traderName, amount, duration, user_id: userId })
+        })
+          .then(response => response.json().then(data => ({ status: response.status, data })))
+          .then(({ status, data }) => {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Confirm Copy Trade';
+            hideModal();
+            if (status >= 200 && status < 300) {
+              Swal.fire({
+                icon: 'success',
+                title: 'Success',
+                text: data.message || 'Copy trade started successfully!',
+                timer: 2000
+              }).then(() => {
+                window.location.reload();
+              });
+            } else {
+              Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: data.error || 'An error occurred while starting the copy trade.',
+                timer: 2000
+              });
+            }
+          })
+          .catch(error => {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Confirm Copy Trade';
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: error.message || 'A network error occurred while starting the copy trade.',
+              timer: 2000
+            });
+          });
+      });
+
+      // Remove real-time profit update (not needed for admin-created trades)
+      // setInterval(updateProfitDisplay, 3000); // Commented out
+    });
+  </script>
+
+</body>
+</html>
